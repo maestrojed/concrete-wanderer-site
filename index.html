@@ -87,6 +87,11 @@ select{flex:0 1 150px;font:inherit;font-size:16px;padding:12px 10px;border-radiu
 .hp{display:none}
 .ig{font-weight:700;text-underline-offset:4px}
 button:disabled{opacity:.6;cursor:wait}
+.share{margin-top:20px;padding-top:18px;border-top:1px solid rgba(255,255,255,.25)}
+.ghost{background:transparent;color:#fff;border:2px solid #fff}
+.ghost:hover{background:rgba(255,255,255,.12)}
+.share-text{background:#fff;color:#151817;border-radius:8px;padding:10px 12px;margin:12px 0 0;user-select:all;font-size:15px}
+#shareMsg{margin:10px 0 0;min-height:1.6em}
 button{font:inherit;font-weight:800;border:0;border-radius:8px;padding:12px 22px;background:var(--brass);color:var(--bronze);cursor:pointer;min-height:48px}
 button:hover{background:var(--brass2)}
 input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--brass2);outline-offset:2px}
@@ -210,6 +215,11 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:
         <button type="submit">Request an invite</button>
       </form>
       <p id="formMsg" role="status"></p>
+      <div class="share">
+        <button type="button" id="shareBtn" class="ghost">Copy a message to share</button>
+        <p id="shareText" class="share-text" hidden></p>
+        <p id="shareMsg" role="status"></p>
+      </div>
     </div>
   </div>
 </section>
@@ -270,6 +280,25 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:
   };
   const ro = new ResizeObserver(draw);
   ro.observe(scene);
+
+  // Share: copies a text-sized message (under 160 characters, link included) in the site's voice.
+  const SHARE = 'Concrete Wanderer: a quiet NYC app that taps you on the shoulder when you pass something with a story worth stopping for. https://concretewanderer.com';
+  const shareBtn = document.getElementById('shareBtn'), shareMsg = document.getElementById('shareMsg'), shareText = document.getElementById('shareText');
+  let shareTimer;
+  shareBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(SHARE);
+      shareBtn.textContent = 'Copied';
+      shareMsg.textContent = 'Paste it into a text to a friend who walks everywhere.';
+      clearTimeout(shareTimer);
+      shareTimer = setTimeout(() => { shareBtn.textContent = 'Copy a message to share'; shareMsg.textContent = ''; }, 2500);
+    } catch {
+      // Clipboard blocked (older browser or permissions): show the message so it can be copied by hand.
+      shareText.textContent = SHARE;
+      shareText.hidden = false;
+      shareMsg.textContent = 'Copy this message:';
+    }
+  });
 
   // Beta form via Web3Forms. The access key is meant to be public; restrict it to concretewanderer.com in the Web3Forms dashboard.
   const form = document.getElementById('betaForm'), msg = document.getElementById('formMsg'), btn = form.querySelector('button');
