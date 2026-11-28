@@ -89,6 +89,11 @@ select{flex:0 1 150px;font:inherit;font-size:16px;padding:12px 10px;border-radiu
 button:disabled{opacity:.6;cursor:wait}
 .share{margin-top:20px;padding-top:18px;border-top:1px solid rgba(255,255,255,.25)}
 .ghost{background:transparent;color:#fff;border:2px solid #fff}
+.ghost,.nav-share{display:inline-flex;align-items:center;gap:8px}
+.ico{width:18px;height:18px;flex:none}
+.navr{display:flex;align-items:center;gap:22px}
+.nav-share{font-weight:700;font-size:15px;text-decoration:none;color:#fff;border:2px solid #fff;border-radius:999px;padding:4px 12px 3px}
+.nav-share:hover{background:rgba(255,255,255,.12)}
 .ghost:hover{background:rgba(255,255,255,.12)}
 .share-text{background:#fff;color:#151817;border-radius:8px;padding:10px 12px;margin:12px 0 0;user-select:all;font-size:15px}
 #shareMsg{margin:10px 0 0;min-height:1.6em}
@@ -107,7 +112,7 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:
   <div class="wrap">
     <nav>
       <a class="plate" href="#top" aria-label="Concrete Wanderer home"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#C9A22E"/><circle cx="32" cy="32" r="22" fill="none" stroke="#3A2C12" stroke-width="2.5" opacity=".55"/><path d="M32 12v40M12 32h40" stroke="#3A2C12" stroke-width="2.5" opacity=".55"/><circle cx="42" cy="22" r="6.5" fill="#0E5B3F"/></svg>Concrete Wanderer</a>
-      <div class="links"><a href="#how">How it works</a><a href="#spots">Spots</a><a href="#privacy">Privacy</a><a href="#beta">Beta</a></div>
+      <div class="navr"><div class="links"><a href="#how">How it works</a><a href="#spots">Spots</a><a href="#privacy">Privacy</a><a href="#beta">Beta</a></div><a href="#beta" class="nav-share" data-share><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">Share</span></a></div>
     </nav>
     <div class="lede" id="top">
       <h1>The city tells you its secrets, a few times a week.</h1>
@@ -216,7 +221,7 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:
       </form>
       <p id="formMsg" role="status"></p>
       <div class="share">
-        <button type="button" id="shareBtn" class="ghost">Copy a message to share</button>
+        <button type="button" class="ghost" data-share><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">Share</span></button>
         <p id="shareText" class="share-text" hidden></p>
         <p id="shareMsg" role="status"></p>
       </div>
@@ -283,22 +288,26 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:
 
   // Share: copies a text-sized message (under 160 characters, link included) in the site's voice.
   const SHARE = 'Concrete Wanderer: a quiet NYC app that taps you on the shoulder when you pass something with a story worth stopping for. https://concretewanderer.com';
-  const shareBtn = document.getElementById('shareBtn'), shareMsg = document.getElementById('shareMsg'), shareText = document.getElementById('shareText');
+  // Every [data-share] (nav link and the button by the form) copies the same message.
+  const shareMsg = document.getElementById('shareMsg'), shareText = document.getElementById('shareText');
+  const shareLabels = () => document.querySelectorAll('[data-share] .lbl');
   let shareTimer;
-  shareBtn.addEventListener('click', async () => {
+  document.querySelectorAll('[data-share]').forEach(el => el.addEventListener('click', async e => {
+    e.preventDefault();
     try {
       await navigator.clipboard.writeText(SHARE);
-      shareBtn.textContent = 'Copied';
-      shareMsg.textContent = 'Paste it into a text to a friend who walks everywhere.';
+      shareLabels().forEach(l => { l.textContent = 'Copied'; });
+      shareMsg.textContent = 'Copied. Paste it into a text to a friend who walks everywhere.';
       clearTimeout(shareTimer);
-      shareTimer = setTimeout(() => { shareBtn.textContent = 'Copy a message to share'; shareMsg.textContent = ''; }, 2500);
+      shareTimer = setTimeout(() => { shareLabels().forEach(l => { l.textContent = 'Share'; }); shareMsg.textContent = ''; }, 2500);
     } catch {
       // Clipboard blocked (older browser or permissions): show the message so it can be copied by hand.
       shareText.textContent = SHARE;
       shareText.hidden = false;
       shareMsg.textContent = 'Copy this message:';
+      shareText.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
-  });
+  }));
 
   // Beta form via Web3Forms. The access key is meant to be public; restrict it to concretewanderer.com in the Web3Forms dashboard.
   const form = document.getElementById('betaForm'), msg = document.getElementById('formMsg'), btn = form.querySelector('button');
