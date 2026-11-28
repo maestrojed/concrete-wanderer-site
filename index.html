@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Concrete Wanderer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="A quiet app for New Yorkers who walk and bike. A few times a week, when you pass something with a story, it tells you.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap">
+<style>
+/* VOICE occasion, hushed: a launch page that behaves like the street itself, mostly quiet
+   IDEA NYC street furniture: green street-sign plates, sidewalk concrete, brass survey disks set in the pavement
+   PICTURE an aerial Manhattan grid in sign green, your walk dotted up Lexington, a brass marker at E 28 St with the nudge it triggers
+   COLOUR sign green #0E5B3F dominant, concrete #E3E0D9 supporting, brass #C9A22E accent, asphalt ink #151817
+   TYPE Overpass (Highway Gothic lineage, the lettering of the signs) + Source Serif 4 for the stories
+   LAYOUT green band: sign-plate logo and nav, title across the top, the grid scene full width beneath; phone: title, scene, card stacked */
+:root{color-scheme:light dark;--sign:light-dark(#0E5B3F,#0A4632);--block:light-dark(#176B4C,#0F563C);--street:light-dark(#0A4834,#072F22);--concrete:light-dark(#E3E0D9,#171A19);--slab:light-dark(#F1EFEA,#202423);--ink:light-dark(#151817,#ECEAE4);--muted:light-dark(#55594F,#A9ADA6);--line:light-dark(#C9C5BC,#353A38);--brass:#C9A22E;--brass2:#E2C35A;--bronze:#3A2C12;--white:#FFFFFF}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--concrete);color:var(--ink);font:17px/1.6 Overpass,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding-block:clamp(36px,5vw,80px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+h1,h2,h3{font-weight:900;letter-spacing:-.02em;line-height:1.05;margin:0}
+h2{font-size:clamp(30px,4vw,46px);margin-bottom:20px}
+h3{font-size:22px;font-weight:800}
+p{margin:0 0 14px}
+.hero{background:var(--sign);color:var(--white);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:0}
+nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.plate{display:inline-flex;align-items:center;gap:10px;background:var(--sign);border:2px solid #fff;outline:3px solid var(--sign);border-radius:6px;padding:5px 14px 3px 6px;text-decoration:none;color:#fff;font-weight:800;font-size:19px;letter-spacing:-.01em;white-space:nowrap}
+.plate svg{width:30px;height:30px;flex:none}
+.links{display:flex;gap:22px;flex-wrap:wrap;font-weight:600;font-size:15px}
+.links a{text-decoration:none;opacity:.88}
+.links a:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
+.lede{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:end;padding-block:clamp(36px,6vw,72px) 28px}
+.hero h1{font-size:clamp(40px,6.2vw,76px)}
+.hero .sub{font-size:19px;max-width:34em;margin-bottom:22px}
+.cta{display:inline-block;background:var(--brass);color:var(--bronze);font-weight:800;text-decoration:none;padding:13px 22px 11px;border-radius:8px}
+.cta:hover{background:var(--brass2)}
+.fig{position:relative;height:clamp(340px,42vw,520px);margin-inline:calc(-1*max(5vw,16px));overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.note{position:absolute;top:28px;right:max(5vw,16px);width:min(330px,80vw);background:rgba(250,250,248,.97);color:#151817;border-radius:16px;padding:12px 14px;box-shadow:0 1px 0 rgba(0,0,0,.08);font-size:14px;line-height:1.4}
+.note .app{display:flex;align-items:center;gap:8px;color:#5c605a;font-size:12.5px;margin-bottom:4px}
+.note .app svg{width:18px;height:18px}
+.note b{display:block;font-size:15px}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.6s ease-out infinite}
+@keyframes pulse{from{transform:scale(1);opacity:.7}to{transform:scale(3.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none;opacity:0}}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.step{background:var(--slab);border:1px solid var(--line);border-radius:10px;padding:22px}
+.step .viz{height:92px;display:flex;align-items:center;margin-bottom:16px}
+.step p{color:var(--muted);margin:8px 0 0}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;width:100%}
+.week span{aspect-ratio:1;border:1px solid var(--line);border-radius:6px;display:grid;place-items:center;font-size:12px;color:var(--muted);position:relative}
+.week span.on::after{content:"";position:absolute;width:42%;height:42%;border-radius:50%;background:var(--brass);bottom:10%}
+.walk{width:100%;height:60px}
+.mini{width:100%;background:var(--sign);color:#fff;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.35}
+.mini b{display:block}
+.plaques{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.plaque{position:relative;background:linear-gradient(160deg,var(--brass2),var(--brass));color:var(--bronze);border-radius:8px;padding:26px 24px 22px;box-shadow:inset 0 0 0 3px rgba(58,44,18,.35),inset 0 0 0 7px rgba(255,240,190,.35)}
+.plaque::before,.plaque::after{content:"";position:absolute;top:11px;width:8px;height:8px;border-radius:50%;background:rgba(58,44,18,.45)}
+.plaque::before{left:11px}.plaque::after{right:11px}
+.plaque .where{font-weight:800;font-size:13px;margin-bottom:10px}
+.plaque h3{margin-bottom:10px}
+.plaque p{font-family:"Source Serif 4",Georgia,serif;font-size:16px;line-height:1.5;margin:0}
+.never{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,72px);align-items:start}
+.strike{list-style:none;padding:0;margin:0;font-size:clamp(22px,2.6vw,30px);font-weight:800;line-height:1.3}
+.strike li{border-bottom:1px solid var(--line);padding:10px 0}
+.strike s{text-decoration-thickness:3px;text-decoration-color:var(--brass);color:var(--muted)}
+.strike li.yes{color:var(--sign)}
+:root[data-theme=dark] .strike li.yes{color:var(--brass2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .strike li.yes{color:var(--brass2)}}
+.private{background:var(--ink);color:var(--concrete)}
+.private .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(24px,5vw,72px)}
+.private h2{color:var(--concrete)}
+.private ul{margin:0;padding:0;list-style:none}
+.private li{padding:12px 0;border-top:1px solid color-mix(in srgb,var(--concrete) 22%,transparent)}
+.private li b{display:block}
+.beta{background:var(--sign);color:#fff}
+.beta .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+form{display:flex;gap:10px;flex-wrap:wrap}
+input[type=email]{flex:1 1 220px;font:inherit;font-size:16px;padding:12px 14px;border-radius:8px;border:2px solid #fff;background:#fff;color:#151817}
+select{flex:0 1 150px;font:inherit;font-size:16px;padding:12px 10px;border-radius:8px;border:2px solid #fff;background:#fff;color:#151817;min-height:48px}
+.hp{display:none}
+.ig{font-weight:700;text-underline-offset:4px}
+button:disabled{opacity:.6;cursor:wait}
+button{font:inherit;font-weight:800;border:0;border-radius:8px;padding:12px 22px;background:var(--brass);color:var(--bronze);cursor:pointer;min-height:48px}
+button:hover{background:var(--brass2)}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--brass2);outline-offset:2px}
+#formMsg{margin-top:12px;min-height:1.6em}
+footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:15px}
+@media (max-width:860px){.lede,.never,.private .cols,.beta .cols{grid-template-columns:minmax(0,1fr)}.steps,.plaques{grid-template-columns:minmax(0,1fr)}.step .viz{height:auto}}
+@media (max-width:600px){.links{display:none}.note{top:auto;bottom:16px;left:16px;right:16px;width:auto}.fig{height:380px}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <nav>
+      <a class="plate" href="#top" aria-label="Concrete Wanderer home"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#C9A22E"/><circle cx="32" cy="32" r="22" fill="none" stroke="#3A2C12" stroke-width="2.5" opacity=".55"/><path d="M32 12v40M12 32h40" stroke="#3A2C12" stroke-width="2.5" opacity=".55"/><circle cx="42" cy="22" r="6.5" fill="#0E5B3F"/></svg>Concrete Wanderer</a>
+      <div class="links"><a href="#how">How it works</a><a href="#spots">Spots</a><a href="#privacy">Privacy</a><a href="#beta">Beta</a></div>
+    </nav>
+    <div class="lede" id="top">
+      <h1>The city tells you its secrets, a few times a week.</h1>
+      <div>
+        <p class="sub">Concrete Wanderer is a quiet app for New Yorkers who walk and bike. When you pass something with a story worth stopping for, it taps you on the shoulder. The rest of the time, it says nothing.</p>
+        <a class="cta" href="#beta">Join the beta</a>
+      </div>
+    </div>
+    <div class="fig" id="scene" role="img" aria-label="Aerial street grid with a walk up Lexington Avenue and a brass marker at East 28th Street, where a notification appears">
+      <div class="note" aria-hidden="true">
+        <div class="app"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0E5B3F"/><circle cx="32" cy="32" r="20" fill="#C9A22E"/><circle cx="39" cy="25" r="5" fill="#0E5B3F"/></svg>Concrete Wanderer · now</div>
+        <b>A president was sworn in at the spice shop</b>
+        You just passed the house where Chester A. Arthur took the oath in 1881. It sells spices now.
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="band" id="how">
+  <div class="wrap">
+    <h2>Mostly, silence.</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="viz"><svg class="walk" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><path d="M4 50 C70 50 90 12 150 14 S240 46 296 20" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" opacity=".55"/><circle cx="296" cy="20" r="6" fill="#C9A22E"/></svg></div>
+        <h3>Walk like you always do</h3>
+        <p>Keep your phone in your pocket. Commute, run errands, ride the greenway. No routes, no tours, nothing to start.</p>
+      </div>
+      <div class="step">
+        <div class="viz"><div class="week" aria-label="A week with three nudges"><span>M</span><span class="on">T</span><span>W</span><span>T</span><span class="on">F</span><span>S</span><span class="on">S</span></div></div>
+        <h3>Three nudges a week, at most</h3>
+        <p>You pick Rare, Occasional or Curious. Never at night, never on the subway, never mid-ride. Anything else waits quietly in your journal.</p>
+      </div>
+      <div class="step">
+        <div class="viz"><div class="mini"><b>The townhouse nobody lives in</b>That brownstone has blacked-out windows for a reason: it's a subway vent.</div></div>
+        <h3>A tap when it counts</h3>
+        <p>Pass something remarkable and you get one line about it, with a 60-second story if you want more.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="spots" style="padding-top:0">
+  <div class="wrap">
+    <h2>The kind of thing you'll hear about</h2>
+    <div class="plaques">
+      <article class="plaque"><div class="where">Lexington Av at E 28 St</div><h3>The spice shop oath</h3><p>On September 20, 1881, hours after Garfield died, Chester A. Arthur was sworn in as president in his own parlor. The building is Kalustyan's now.</p></article>
+      <article class="plaque"><div class="where">7 Av S at Christopher St</div><h3>The Hess Triangle</h3><p>When the city seized their building, the Hess estate kept a sliver of sidewalk and tiled it in 1922 so no one could forget. Look down.</p></article>
+      <article class="plaque"><div class="where">58 Joralemon St, Brooklyn</div><h3>The fake brownstone</h3><p>Blacked-out windows, a door that never opens. Behind the 1840s facade is a ventilation shaft for the subway under the river.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap never">
+    <div>
+      <h2>Not for tourists.</h2>
+      <p>We will never send you to Times Square. Unless it's to stand on the grate on the traffic island at 46th Street and hear the sound sculpture that has been humming there, unsigned, since 1977.</p>
+    </div>
+    <ul class="strike">
+      <li><s>Top 10 sights</s></li>
+      <li><s>Restaurant picks</s></li>
+      <li><s>Streaks and badges</s></li>
+      <li><s>Ads and sponsored stops</s></li>
+      <li class="yes">The odd, true story on your own block</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band private" id="privacy">
+  <div class="wrap cols">
+    <div>
+      <h2>Your location never leaves your phone.</h2>
+      <p>To notice when you pass a Spot, the app needs location set to “Always.” So privacy is built into how it works, not just promised in a policy.</p>
+    </div>
+    <ul>
+      <li><b>Matching happens on your device.</b>The app carries this month's Spots with it and checks them locally. We never receive your coordinates, routes or times.</li>
+      <li><b>No account, no ads, no tracking SDKs.</b>Nothing to sign up for, nothing to sell.</li>
+      <li><b>Your journal stays with you.</b>Settings, history and problem reports are stored only on your phone. Erase them any time.</li>
+      <li><b>Pause whenever you like.</b>For an hour, for today, or until you turn it back on.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band beta" id="beta">
+  <div class="wrap cols">
+    <div>
+      <h2>Walk with us early.</h2>
+      <p>We're starting with Manhattan and Brooklyn and a small group of testers on iPhone and Android. Leave your email and we'll send an invite when the beta opens.</p>
+      <p><a class="ig" href="https://www.instagram.com/concretewandererapp/">Follow along on Instagram</a></p>
+    </div>
+    <div>
+      <!-- Web3Forms: works without JavaScript too (plain POST); the script below keeps visitors on the page. -->
+      <form id="betaForm" action="https://api.web3forms.com/submit" method="POST">
+        <input type="hidden" name="access_key" value="86aac7f1-2262-45c3-9587-345a31a7aa05">
+        <input type="hidden" name="subject" value="Concrete Wanderer beta request">
+        <input type="hidden" name="from_name" value="concretewanderer.com">
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <input id="email" aria-label="Email address" type="email" name="email" required placeholder="you@example.com" autocomplete="email">
+        <select id="phone" name="phone" aria-label="Your phone" required>
+          <option value="" disabled selected>Your phone</option>
+          <option>iPhone</option>
+          <option>Android</option>
+        </select>
+        <button type="submit">Request an invite</button>
+      </form>
+      <p id="formMsg" role="status"></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div>Concrete Wanderer · Made on foot in New York</div>
+  <a class="ig" href="https://www.instagram.com/concretewandererapp/">@concretewandererapp</a>
+</footer>
+
+<script>
+{
+  const scene = document.getElementById('scene');
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('aria-hidden', 'true');
+  scene.prepend(svg);
+
+  const draw = () => {
+    const W = scene.clientWidth, H = scene.clientHeight;
+    const narrow = W < 600;
+    const ang = -29 * Math.PI / 180, cos = Math.cos(ang), sin = Math.sin(ang);
+    // Marker sits left of centre on wide screens, high and centred on phones.
+    const mx = narrow ? W * 0.5 : W * 0.38, my = narrow ? H * 0.34 : H * 0.56;
+    const BW = 150, BH = 44, AV = 18, ST = 10; // block width/height, avenue and street gaps
+    let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const R = Math.hypot(W, H);
+    let blocks = '';
+    for (let i = -Math.ceil(R / (BW + AV)) - 1; i <= Math.ceil(R / (BW + AV)) + 1; i++) {
+      for (let j = -Math.ceil(R / (BH + ST)) - 1; j <= Math.ceil(R / (BH + ST)) + 1; j++) {
+        const x = i * (BW + AV) + AV / 2, y = j * (BH + ST) + ST / 2;
+        const o = (0.78 + rnd() * 0.22).toFixed(2);
+        blocks += `<rect x="${x}" y="${y}" width="${BW}" height="${BH}" rx="3" fill="var(--block)" opacity="${o}"/>`;
+      }
+    }
+    // The walk runs up the avenue gap at x=0 in grid space, from the bottom to the marker at the origin.
+    const walk = `<path d="M0 ${R} V0" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 10" fill="none" opacity=".9"/>
+      <path d="M0 0 V${-R}" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 10" fill="none" opacity=".35"/>`;
+    const deg = -29;
+    let out = `<rect width="${W}" height="${H}" fill="var(--street)"/>
+      <g transform="translate(${mx} ${my}) rotate(${deg})">${blocks}${walk}</g>
+      <circle class="pulse" cx="${mx}" cy="${my}" r="11" fill="none" stroke="#E2C35A" stroke-width="2"/>
+      <circle cx="${mx}" cy="${my}" r="11" fill="#C9A22E" stroke="#3A2C12" stroke-width="2"/>
+      <path d="M${mx - 6} ${my}h12M${mx} ${my - 6}v12" stroke="#3A2C12" stroke-width="1.6"/>`;
+    // Two little street-sign plates at the corner.
+    const sign = (x, y, t) => {
+      const w = t.length * 7.6 + 16;
+      return `<g transform="translate(${x} ${y})"><rect width="${w}" height="22" rx="3" fill="var(--sign)" stroke="#fff" stroke-width="1.5"/><text x="${w / 2}" y="15.5" text-anchor="middle" fill="#fff" font-family="Overpass,sans-serif" font-weight="800" font-size="13">${t}</text></g>`;
+    };
+    out += sign(mx - 128, my - 56, 'Lexington Av') + sign(mx - 92, my - 30, 'E 28 St');
+    // Leader from the marker to the notification card on wide screens.
+    if (!narrow) {
+      const note = scene.querySelector('.note');
+      const nx = note.offsetLeft, ny = note.offsetTop + note.offsetHeight / 2;
+      out += `<path d="M${mx + 14} ${my - 6} C ${mx + 90} ${my - 60}, ${nx - 80} ${ny}, ${nx - 6} ${ny}" stroke="#E2C35A" stroke-width="1.6" fill="none"/>`;
+    }
+    svg.innerHTML = out;
+  };
+  const ro = new ResizeObserver(draw);
+  ro.observe(scene);
+
+  // Beta form via Web3Forms. The access key is meant to be public; restrict it to concretewanderer.com in the Web3Forms dashboard.
+  const form = document.getElementById('betaForm'), msg = document.getElementById('formMsg'), btn = form.querySelector('button');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (form.elements.botcheck.checked) return; // honeypot ticked: a bot
+    btn.disabled = true;
+    msg.textContent = 'Sending…';
+    try {
+      const r = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      });
+      const res = await r.json().catch(() => ({}));
+      if (!r.ok || !res.success) throw new Error(res.message || r.status);
+      form.reset();
+      msg.textContent = "You're on the list. We'll email you when the beta opens.";
+    } catch {
+      msg.textContent = "That didn't go through. Please try again in a minute.";
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+</script>
+</body>
+</html>
